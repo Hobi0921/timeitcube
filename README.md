@@ -32,4 +32,7 @@ Needs JDK 17, the Android SDK and Windows long paths enabled. Keep the project i
 Raise `versionCode` in `app.json` for each new version.
 
 The APK is written to `android\app\build\outputs\apk\release`. It is signed with the template's public debug
-key, which is fine for your own phone. Create your own signing key before you share or publish it.
+key, which is only for testing. Releases are signed with a private key that is not in this repo:
+
+    & "$env:ANDROID_HOME\build-tools\36.1.0\apksigner.bat" sign --ks C:\path\to\cube-timer.p12 `
+      --ks-pass file:C:\path\to\password.txt --out CubeTimer.apk app-release.apk
