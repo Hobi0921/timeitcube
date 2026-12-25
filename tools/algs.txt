@@ -1,0 +1,119 @@
+F2L 1|Free Pairs|U R U' R'
+F2L 2|Free Pairs|F R' F' R
+F2L 3|Free Pairs|F' U' F
+F2L 4|Free Pairs|R U R'
+F2L 5|Split Pairs|U' R U R' U2 R U' R'
+F2L 6|Split Pairs|y' U R' U' R U R' U2 R y
+F2L 7|Split Pairs|U' R U2 R' U2 R U' R'
+F2L 8|Split Pairs|y' U R' U2 R U R' U2 R y
+F2L 9|Split Pairs|U' R U' R' U F' U' F
+F2L 10|Split Pairs|U' R U R' U R U R'
+F2L 11|Connected Pairs|U' R U2 R' U F' U' F
+F2L 12|Connected Pairs|R' U2 R2 U R2 U R
+F2L 13|Connected Pairs|y' U R' U R U' R' U' R y
+F2L 14|Connected Pairs|U' R U' R' U R U R'
+F2L 15|Connected Pairs|U R' F R F' U R U R'
+F2L 16|Connected Pairs|R U' R' U2 F' U' F
+F2L 17|Connected Pairs|R U2 R' U' R U R'
+F2L 18|Connected Pairs|y' R' U2 R U R' U' R y
+F2L 19|Split Pairs|U R U2 R' U R U' R'
+F2L 20|Split Pairs|U' R U' R2 F R F' R U' R'
+F2L 21|Split Pairs|R U' R' U2 R U R'
+F2L 22|Split Pairs|y' U2 R' U' R U' R' U R y
+F2L 23|Connected Pairs|U R U' R' U' R U' R' U R U' R'
+F2L 24|Connected Pairs|U F' L' U L F R U R'
+F2L 25|Corner in Slot|U' R' F R F' R U R'
+F2L 26|Corner in Slot|U R U' R' F R' F' R
+F2L 27|Corner in Slot|R U' R' U R U' R'
+F2L 28|Corner in Slot|R U R' U' F R' F' R
+F2L 29|Corner in Slot|R' F R F' U R U' R'
+F2L 30|Corner in Slot|R U R' U' R U R'
+F2L 31|Edge in Slot|U' R' F R F' R U' R'
+F2L 32|Edge in Slot|U R U' R' U R U' R' U R U' R'
+F2L 33|Edge in Slot|U' R U' R' U2 R U' R'
+F2L 34|Edge in Slot|U R U R' U2 R U R'
+F2L 35|Edge in Slot|U' R U R' U F' U' F
+F2L 36|Edge in Slot|U2 R' F R F' U2 R U R'
+F2L 37|Both in Slot|R2 U2 F R2 F' U2 R' U R'
+F2L 38|Both in Slot|R U' R' U' R U R' U2 R U' R'
+F2L 39|Both in Slot|R U' R' U R U2 R' U R U' R'
+F2L 40|Both in Slot|R U R' F' L' U L F R U R'
+F2L 41|Both in Slot|R U' R' r U' r' U2 r U r'
+OLL 1|Dot|R U2 R2 F R F' U2 R' F R F'
+OLL 2|Dot|F R U R' U' S R U R' U' f'
+OLL 3|Dot|f R U R' U' f' U' F R U R' U' F'
+OLL 4|Dot|f R U R' U' f' U F R U R' U' F'
+OLL 5|Square|r' U2 R U R' U r
+OLL 6|Square|r U2 R' U' R U' r'
+OLL 7|Lightning Bolts|r U R' U R U2 r'
+OLL 8|Lightning Bolts|r' U' R U' R' U2 r
+OLL 9|Fish|R U R' U' R' F R2 U R' U' F'
+OLL 10|Fish|R U R' U R' F R F' R U2 R'
+OLL 11|Lightning Bolts|S R U R' U R U2 R' U2 S'
+OLL 12|Lightning Bolts|S R' U' R U' R' U2 R U2 S'
+OLL 13|Knight Move|F U R U2 R' U' R U R' F'
+OLL 14|Knight Move|R' F R U R' F' R F U' F'
+OLL 15|Knight Move|R' F' R L' U' L U R' F R
+OLL 16|Knight Move|r U r' R U R' U' r U' r'
+OLL 17|Dot|R U R' U R' F R F' U2 R' F R F'
+OLL 18|Dot|R U2 R2 F R F' U2 M' U R U' r'
+OLL 19|Dot|M U R U R' U' M' R' F R F'
+OLL 20|Dot|M U R U R' U' M2 U R U' r'
+OLL 21|Oriented Edges|R U R' U R U' R' U R U2 R'
+OLL 22|Oriented Edges|R U2 R2 U' R2 U' R2 U2 R
+OLL 23|Oriented Edges|R2 D R' U2 R D' R' U2 R'
+OLL 24|Oriented Edges|r U R' U' r' F R F'
+OLL 25|Oriented Edges|F' r U R' U' r' F R
+OLL 26|Oriented Edges|R U2 R' U' R U' R'
+OLL 27|Oriented Edges|R U R' U R U2 R'
+OLL 28|Oriented Corners|r U R' U' M U R U' R'
+OLL 29|Awkward|S' R U R' U' R' F R F' U S
+OLL 30|Awkward|F U R U2 R' U' R U2 R' U' F'
+OLL 31|P Shape|R' U' F U R U' R' F' R
+OLL 32|P Shape|S R U R' U' R' F R f'
+OLL 33|T Shape|R U R' U' R' F R F'
+OLL 34|C Shape|R U R' U' B' R' F R F' B
+OLL 35|Fish|R U2 R2 F R F' R U2 R'
+OLL 36|W Shape|L' U' L U' L' U L U L F' L' F
+OLL 37|Fish|F R U' R' U' R U R' F'
+OLL 38|W Shape|R U R' U R U' R' U' R' F R F'
+OLL 39|Lightning Bolts|L F' L' U' L U F U' L'
+OLL 40|Lightning Bolts|R' F R U R' U' F' U R
+OLL 41|Awkward|R U R' U R U2 R' F R U R' U' F'
+OLL 42|Awkward|F S' R U R' U' F' U S
+OLL 43|P Shape|f' L' U' L U f
+OLL 44|P Shape|f R U R' U' f'
+OLL 45|T Shape|F R U R' U' F'
+OLL 46|C Shape|R' U' R' F R F' U R
+OLL 47|L Shape|F' L' U' L U L' U' L U F
+OLL 48|L Shape|f U R U' R' U R U' R' f'
+OLL 49|L Shape|r U' r2 U r2 U r2 U' r
+OLL 50|L Shape|r' U r2 U' r2 U' r2 U r'
+OLL 51|Line|F U R U' R' U R U' R' F'
+OLL 52|Line|R' F' U' F U' R U R' U R
+OLL 53|L Shape|r' U' R U' R' U R U' R' U2 r
+OLL 54|L Shape|r U R' U R U' R' U R U2 r'
+OLL 55|Line|R' F U R U' R2 F' R2 U R' U' R
+OLL 56|Line|F R U R' U' F' r U R' U' r' F R F'
+OLL 57|Oriented Corners|R U R' U' M' U R U' r'
+PLL T|Adjacent Corners|R U R' U' R' F R2 U' R' U' R U R' F'
+PLL Aa|Adjacent Corners|x R' U R' D2 R U' R' D2 R2 x'
+PLL Ab|Adjacent Corners|x R2 D2 R U R' D2 R U' R x'
+PLL Ja|Adjacent Corners|R' U L' U2 R U' R' U2 R L
+PLL Jb|Adjacent Corners|R U R' F' R U R' U' R' F R2 U' R'
+PLL F|Adjacent Corners|R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R
+PLL Ra|Adjacent Corners|R U' R' U' R U R D R' U' R D' R' U2 R'
+PLL Rb|Adjacent Corners|R2 F R U R U' R' F' R U2 R' U2 R
+PLL Ga|Adjacent Corners|R2 U R' U R' U' R U' R2 D U' R' U R D'
+PLL Gb|Adjacent Corners|R' U' R U D' R2 U R' U R U' R U' R2 D
+PLL Gc|Adjacent Corners|R2 U' R U' R U R' U R2 U D' R U' R' D
+PLL Gd|Adjacent Corners|R U R' U' D R2 U' R U' R' U R' U R2 D'
+PLL Y|Diagonal Corners|F R U' R' U' R U R' F' R U R' U' R' F R F'
+PLL E|Diagonal Corners|x' R U' R' D R U R' D' R U R' D R U' R' D' x
+PLL Na|Diagonal Corners|F' R U R' U' R' F R2 F U' R' U' R U F' R'
+PLL Nb|Diagonal Corners|r' D' F r U' r' F' D r2 U r' U' r' F r F'
+PLL V|Diagonal Corners|R' U R U' R' f' U' R U2 R' U' R U' R' f R
+PLL Ua|Edge Perm|R U R' U R' U' R2 U' R' U R' U R
+PLL Ub|Edge Perm|R' U R' U' R' U' R' U R U R2
+PLL H|Edge Perm|M2 U' M2 U2 M2 U' M2
+PLL Z|Edge Perm|M' U' M2 U' M2 U' M' U2 M2
