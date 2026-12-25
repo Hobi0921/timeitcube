@@ -10,6 +10,7 @@ Download the APK from [Releases](https://github.com/Hobi0921/timeitcube/releases
 - `Timer.tsx`, `Practice.tsx`, `App.tsx`, `ui.tsx`: screens and themes
 - `cases.ts`: the 119 practice cases. To change an algorithm, edit `tools/algs.txt`, then run `npm run cases` and
   `npm test`
+- `assets/`: the icons, drawn by `python tools/make-icons.py`
 
 ## Run
 
