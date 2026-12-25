@@ -1,13 +1,16 @@
 # Cube Timer
 
-A 3x3 cube timer for Android: scrambles, cube picture, records, stats, themes and F2L, OLL and PLL practice. Works
-offline, no account.
+A 3x3 cube timer for Android: digital clock in rainbow or one colour, scrambles, cube picture, records, stats,
+themes, F2L, OLL and PLL practice, and your own photo or video in the background. Works in portrait and landscape, offline, with no account.
 
 Download the APK from [Releases](https://github.com/Hobi0921/timeitcube/releases).
 
 - `core.ts`: averages, time parsing, cube state (tests in `core.test.ts`)
-- `store.ts`: saving solves on the phone
-- `Timer.tsx`, `Practice.tsx`, `App.tsx`, `ui.tsx`: screens and themes
+- `store.ts`: saving solves and settings on the phone
+- `App.tsx`, `Timer.tsx`, `Practice.tsx`, `Records.tsx`, `Stats.tsx`, `SettingsSheet.tsx`: screens
+- `Clock.tsx`: the digital clock and the coloured scramble
+- `Background.tsx`: the photo or video in the background
+- `ui.tsx`: themes and shared parts
 - `cases.ts`: the 119 practice cases. To change an algorithm, edit `tools/algs.txt`, then run `npm run cases` and
   `npm test`
 - `assets/`: the icons, drawn by `python tools/make-icons.py`
