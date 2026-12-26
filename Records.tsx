@@ -99,7 +99,7 @@ export function SolveSheet({ solve, onClose, onPenalty, onDelete }: { solve?: So
             <Clock text={formatSolve(solve)} height={56} width={240} color={solve.penalty === 'DNF' ? C.red : C.accent} />
             <Text style={{ color: C.dim }}>{new Date(solve.date).toLocaleString()}</Text>
             <Text selectable style={{ color: C.text, fontSize: 17, lineHeight: 26, textAlign: 'center' }}>{solve.scramble}</Text>
-            <CubeNet scramble={solve.scramble} yellowTop={!!solve.case} size={Math.min(width * 0.6, height * 0.4, 240)} />
+            <CubeNet scramble={solve.scramble} yellowTop={/^(F2L|OLL|PLL) /.test(solve.case ?? '')} size={Math.min(width * 0.6, height * 0.4, 240)} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
               {(['+2', 'DNF'] as const).map((p) => <Button key={p} label={p} on={solve.penalty === p} onPress={() => onPenalty(solve, solve.penalty === p ? '' : p)} />)}
               <Button label="DELETE" color={C.red} onPress={() => { onDelete(solve); onClose(); }} />

@@ -2,6 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Path, Polygon, Rect } from 'react-native-svg';
 import type { Case } from './cases';
+import { HOLDS, type Cross, type Step } from './solver';
 import { applyScramble, lastLayer, STICKERS, type Face } from './core';
 
 export const THEMES = {
@@ -41,16 +42,25 @@ const NET = [[-1, 0, -1, -1], [4, 2, 1, 5], [-1, 3, -1, -1]];
 
 export function CubeNet({ scramble, size, yellowTop }: { scramble: string; size: number; yellowTop?: boolean }) {
   const colours = yellowTop ? YELLOW_TOP : WHITE_TOP;
-  const stickers = applyScramble(scramble);
+  return <Net colours={applyScramble(scramble).map((s) => colours[s])} size={size} label="Picture of the scrambled cube" />;
+}
+
+/** The cube just before a step, with only the pieces that matter in colour. */
+export function StepPicture({ step, cross, size }: { step: Step; cross: Cross; size: number }) {
+  const colours = step.at.map((s, i) => (step.keep[i] ? WHITE_TOP[HOLDS[cross].faces[Math.floor(s / 9)] as Face] : '#343a45'));
+  return <Net colours={colours} size={size} label={`Picture of the cube before ${step.name}`} />;
+}
+
+function Net({ colours, size, label }: { colours: string[]; size: number; label: string }) {
   const cell = Math.floor(size / 12);
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel="Picture of the scrambled cube">
+    <View accessible accessibilityRole="image" accessibilityLabel={label}>
       {NET.map((faces, r) => (
         <View key={r} style={{ flexDirection: 'row' }}>
           {faces.map((f, c) => (
             <View key={c} style={{ width: cell * 3 + 2, height: cell * 3 + 2, margin: 1, padding: 1, borderRadius: 3, flexDirection: 'row', flexWrap: 'wrap', backgroundColor: f >= 0 ? '#0b0d10' : undefined }}>
-              {f >= 0 && stickers.slice(f * 9, f * 9 + 9).map((s, i) => (
-                <View key={i} style={{ width: cell - 2, height: cell - 2, margin: 1, borderRadius: cell / 7, backgroundColor: colours[s] }} />
+              {f >= 0 && colours.slice(f * 9, f * 9 + 9).map((colour, i) => (
+                <View key={i} style={{ width: cell - 2, height: cell - 2, margin: 1, borderRadius: cell / 7, backgroundColor: colour }} />
               ))}
             </View>
           ))}
@@ -68,11 +78,12 @@ const TOP: [number, number, number][] = [
 ];
 
 /** The case as it looks when you start its algorithm. F2L shows the top, front and right; the others are seen from above. */
-export function CasePicture({ of, size }: { of: Case; size: number }) {
-  const stickers = applyScramble(of.setup);
+export function CasePicture({ of, size, step, cross }: { of: Case; size: number; step?: Step; cross?: Cross }) {
+  const stickers = step ? step.at.map((i) => STICKERS[i].face) : applyScramble(of.setup);
+  const colour = (s: Face) => (cross ? WHITE_TOP[HOLDS[cross].faces['URFDLB'.indexOf(s)] as Face] : YELLOW_TOP[s]);
   const f2l = of.name.startsWith('F2L');
   const grey = f2l ? lastLayer(stickers) : stickers.map((s) => of.name.startsWith('OLL') && s !== 'U');
-  const fill = (i: number) => (grey[i] ? GREY : YELLOW_TOP[stickers[i]]);
+  const fill = (i: number) => (grey[i] ? GREY : colour(stickers[i]));
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={`Picture of ${of.name}`}>
       {f2l ? (

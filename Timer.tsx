@@ -208,7 +208,7 @@ export function Timer({ solves, scramble, settings, header, nav, onSolve, onPena
               <ScrambleText scramble={scramble} ink={settings.ink} style={{ ...s.scramble, fontSize: scrambleSize, lineHeight: scrambleSize * 1.45 }} />
             ) : <Text style={[s.scramble, { color: C.dim, fontSize: 15 }]}>Making a scramble…</Text>}
             <View style={{ flexDirection: tight ? 'row' : 'column', alignItems: 'center', columnGap: 8, pointerEvents: 'box-none' }}>
-              <View style={s.row}>
+              <View style={[s.row, { flexWrap: 'wrap', justifyContent: 'center' }]}>
                 <IconButton icon="refresh" label="New scramble" color={C.accent} onPress={onNewScramble} />
                 {children ?? <IconButton icon="keyboard" label={typed === null ? 'Type a time' : 'Close typing'} color={C.accent} onPress={() => { setTyped(typed === null ? '' : null); setTypedError(false); }} />}
               </View>

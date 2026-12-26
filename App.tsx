@@ -3,11 +3,12 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import { Appearance, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Scrambow } from 'scrambow';
 import { Background } from './Background';
+import { Cfop } from './Cfop';
 import { best, formatSolve, result, type Penalty, type Solve } from './core';
 import { Practice, type SetName } from './Practice';
 import { Records } from './Records';
+import { SCRAMBLES } from './scrambles';
 import { SettingsSheet } from './SettingsSheet';
 import { Stats } from './Stats';
 import { DEFAULTS, load, removeSolve, saveSettings, saveSolves, type Settings } from './store';
@@ -22,20 +23,26 @@ const PAGES = [
 ] as const;
 type Page = 'Timer' | 'Records' | 'Stats';
 const MODES = [
-  { value: '3x3', title: '3x3', sub: 'Random scrambles' },
+  { value: '3x3', title: '3x3', sub: 'WCA scrambles' },
+  { value: 'CFOP', title: 'CFOP practice', sub: 'Cross, pairs and last layer on WCA scrambles' },
   { value: 'F2L', title: 'F2L practice', sub: '41 first two layers cases' },
   { value: 'OLL', title: 'OLL practice', sub: '57 last layer orientation cases' },
   { value: 'PLL', title: 'PLL practice', sub: '21 last layer permutation cases' },
 ] as const;
 type Notice = { text: string; undo?: Solve; stay?: boolean };
 
-const scrambler = new Scrambow();
-const makeScramble = () => scrambler.get(1)[0].scramble_string.trim().split(/\s+/).join(' ');
+/** A WCA scramble that is not in your saved solves yet. */
+const makeScramble = (all: Solve[]) => {
+  const used = new Set(all.map((x) => x.scramble));
+  const fresh = SCRAMBLES.filter((x) => !used.has(x));
+  const from = fresh.length ? fresh : SCRAMBLES; // shortcut: repeats after 10,000 saved scrambles, add more with tools/Scrambles.java then
+  return from[Math.floor(Math.random() * from.length)];
+};
 const byDate = (a: Solve, b: Solve) => a.date - b.date;
 
 export default function App() {
   const [page, setPage] = useState<Page>('Timer');
-  const [mode, setMode] = useState<'3x3' | SetName>('3x3');
+  const [mode, setMode] = useState<'3x3' | 'CFOP' | SetName>('3x3');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [all, setAll] = useState<Solve[] | null>(null);
   const [settings, setSettings] = useState(DEFAULTS);
@@ -72,16 +79,11 @@ export default function App() {
     return () => clearTimeout(t);
   }, [notice]);
 
-  // The first scramble builds lookup tables, so let the screen draw first.
-  const newScramble = () => {
-    setScramble(null);
-    setTimeout(() => setScramble(makeScramble()), 30);
-  };
+  const newScramble = () => setScramble(makeScramble(all!));
 
   useEffect(() => {
-    newScramble();
     load().then(
-      (d) => { setSettings(d.settings); setAll(d.solves); },
+      (d) => { setSettings(d.settings); setAll(d.solves); setScramble(makeScramble(d.solves)); },
       (e) => setNotice({ text: `Could not read your saved solves. They have not been changed. Close and reopen the app. (${e.message})`, stay: true }),
     );
   }, []);
@@ -154,6 +156,8 @@ export default function App() {
               </View>
             ) : mode === '3x3' ? (
               <Timer {...shared} {...{ solves, scramble, onSolve }} onNewScramble={newScramble} onToggleRecent={() => changeSettings({ ...settings, recent: !settings.recent })} />
+            ) : mode === 'CFOP' ? (
+              <Cfop {...shared} solves={practice} makeScramble={() => makeScramble(all)} onSettings={changeSettings} onSolve={record} />
             ) : (
               <Practice key={mode} set={mode} {...shared} solves={practice} onSettings={changeSettings} onSolve={record} />
             )}

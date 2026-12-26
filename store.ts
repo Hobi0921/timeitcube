@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { BackgroundFile } from './Background';
+import type { Cross } from './solver';
 import type { Ink } from './Clock';
 import type { Solve } from './core';
 import type { ThemeName } from './ui';
@@ -14,11 +15,12 @@ export type Settings = {
   dim: number; // how much the theme colour covers the background, 0 to 1
   recent: boolean; // show the list of recent solves
   ink: Ink; // colour of the clock and scramble
+  cross: Cross; // cross colour for CFOP practice
   fill: boolean; // fill the screen with colour while holding
 };
 export const DEFAULTS: Settings = {
   inspection: false, hideTime: false, theme: 'Dark', cases: [], rotation: 'Auto', background: null, dim: 0.5, recent: false,
-  ink: 'Rainbow', fill: true,
+  ink: 'Rainbow', cross: 'White', fill: true,
 };
 
 // One entry per solve: Android cannot read back a single entry above about 2 MB.

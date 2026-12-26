@@ -117,19 +117,27 @@ export const STICKERS = (Object.keys(FACES) as Face[]).flatMap((face) => {
 const place = (p: V, n: V) => [...p, ...n].map((x) => x + 0).join();
 const SLOTS = STICKERS.map((s) => place(s.p, s.n));
 
-/** Colours of the 54 stickers after a scramble, in order U R F D L B, each row by row. */
-export function applyScramble(scramble: string): Face[] {
-  let cube = STICKERS;
-  for (const move of scramble.split(/\s+/).filter(Boolean)) {
+const SOLVED = STICKERS.map((_, i) => i);
+/** For each quarter turn: the place that the sticker now at place i came from. */
+const QUARTER = Object.fromEntries(Object.entries(FACES).map(([face, [axis]]) => {
+  const at = new Map(STICKERS.map((s, i) => (dot(s.p, axis) === 1 ? [place(turn(axis, s.p), turn(axis, s.n)), i] : [SLOTS[i], i])));
+  return [face, SLOTS.map((k) => at.get(k)!)];
+}));
+
+/** Which sticker is at each of the 54 places after some moves, in order U R F D L B, each row by row. */
+export function moveStickers(moves: string, start = SOLVED): number[] {
+  let at = start;
+  for (const move of moves.split(/\s+/).filter(Boolean)) {
     if (!/^[URFDLB][2']?$/.test(move)) throw new Error(`Unknown move ${move}`);
-    const axis = FACES[move[0] as Face][0];
+    const from = QUARTER[move[0]];
     const times = move[1] === '2' ? 2 : move[1] === "'" ? 3 : 1;
-    for (let i = 0; i < times; i++)
-      cube = cube.map((s) => (dot(s.p, axis) === 1 ? { ...s, p: turn(axis, s.p), n: turn(axis, s.n) } : s));
+    for (let i = 0; i < times; i++) at = from.map((k) => at[k]);
   }
-  const at = new Map(cube.map((s) => [place(s.p, s.n), s.face]));
-  return SLOTS.map((k) => at.get(k)!);
+  return at;
 }
+
+/** Colours of the 54 stickers after a scramble. */
+export const applyScramble = (scramble: string): Face[] => moveStickers(scramble).map((i) => STICKERS[i].face);
 
 /** Which stickers belong to last-layer pieces: the ones that also have a U colour. */
 export function lastLayer(stickers: Face[]): boolean[] {

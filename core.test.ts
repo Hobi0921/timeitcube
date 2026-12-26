@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  applyScramble, best, currentAverage, formatMs, formatSolve, inspectionPenalty, mean, parseBackup, parseTime,
+  applyScramble, best, currentAverage, formatMs, formatSolve, inspectionPenalty, mean, moveStickers, parseBackup, parseTime,
   rollingAverages, type Solve,
 } from './core.ts';
 import { CASES } from './cases.ts';
+import { SCRAMBLES } from './scrambles.ts';
+import { HOLDS, holdCube, solveCfop, solveCross, type Cross } from './solver.ts';
 import { faceTurns } from './tools/face-turns.ts';
 
 const solve = (ms: number, penalty: Solve['penalty'] = ''): Solve => ({ id: 'a', ms, penalty, scramble: 'R', date: 1 });
@@ -92,5 +94,58 @@ test('practice cases', () => {
       }
       assert.ok(new Set(c.scrambles).size > 1, c.name);
     }
+  }
+});
+
+test('WCA scrambles', () => {
+  assert.equal(new Set(SCRAMBLES).size, 10000);
+  for (const s of SCRAMBLES) {
+    assert.match(s, /^[URFDLB][2']?( [URFDLB][2']?){9,20}$/);
+    assert.doesNotMatch(s, /([URFDLB])[2']? \1/, 'no face twice in a row');
+  }
+});
+
+test('CFOP steps solve the scrambled cube', () => {
+  const solved = applyScramble('').join('');
+  // The turn after an algorithm must still turn the top, even if the algorithm turns the whole cube.
+  for (const c of CASES) if (!c.name.startsWith('F2L')) assert.ok(faceTurns(`${c.alg} U`).endsWith(' U'), c.name);
+  SCRAMBLES.slice(0, 50).forEach((scramble) => {
+    for (const [cross, { faces }] of Object.entries(HOLDS)) {
+      // back to white on top and green in front, where the scramble was made
+      const back = (moves: string) => faceTurns(moves).replace(/[URFDLB]/g, (f) => faces['URFDLB'.indexOf(f)]);
+      const bottom = 'URFDLB'.indexOf(faces[3]) * 9;
+      let moves = scramble;
+      for (const step of solveCfop(scramble, cross as Cross)) {
+        moves += ` ${back(step.moves)}`;
+        const now = applyScramble(moves);
+        assert.ok([1, 3, 5, 7].every((i) => now[bottom + i] === faces[3]), `${cross} cross stays after ${step.name}: ${scramble}`);
+        if (step.name.startsWith('Pair 4')) assert.ok(now.slice(bottom, bottom + 9).every((x) => x === faces[3]), scramble);
+      }
+      assert.equal(applyScramble(moves).join(''), solved, `${cross}: ${scramble}`);
+    }
+  });
+});
+
+test('the cross uses the fewest turns', () => {
+  // Every cross position with its distance, found without the solver's shortcuts.
+  const goes = [...'URFDLB'].flatMap((f) => [f, `${f}2`, `${f}'`]).map((m) => { const at = moveStickers(m); return at.map((_, i) => at.indexOf(i)); });
+  const key = (p: number[]) => p.reduce((k, x) => k * 54 + x, 0);
+  const seen = new Map([[key([28, 30, 32, 34]), 0]]);
+  let ring = [[28, 30, 32, 34]];
+  for (let n = 1; ring.length; n++) {
+    const next: number[][] = [];
+    for (const p of ring) for (const g of goes) {
+      const q = p.map((x) => g[x]);
+      if (!seen.has(key(q))) { seen.set(key(q), n); next.push(q); }
+    }
+    ring = next;
+  }
+  assert.equal(seen.size, 190080);
+  for (const s of SCRAMBLES.slice(0, 200)) for (const cross of Object.keys(HOLDS) as Cross[]) {
+    const at = holdCube(s, cross);
+    const moves = solveCross(at);
+    assert.equal(moves.split(' ').filter(Boolean).length, seen.get(key([28, 30, 32, 34].map((x) => at.indexOf(x)))), s);
+    const after = moveStickers(moves, at);
+    assert.ok([28, 30, 32, 34].every((x) => after[x] === x), s);
   }
 });
