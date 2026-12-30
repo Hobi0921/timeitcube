@@ -117,3 +117,57 @@ PLL Ua|Edge Perm|R U R' U R' U' R2 U' R' U R' U R
 PLL Ub|Edge Perm|R' U R' U' R' U' R' U R U R2
 PLL H|Edge Perm|M2 U' M2 U2 M2 U' M2
 PLL Z|Edge Perm|M' U' M2 U' M2 U' M' U2 M2
+AF2L 1|Corner in front left|F U F' U2 R U R'
+AF2L 2|Corner in front left|F U F2 U2 F
+AF2L 3|Corner in front left|L' U L R U' R'
+AF2L 4|Corner in front left|F U2 F' U F' U' F
+AF2L 5|Corner in front left|F U' F' R U' R'
+AF2L 6|Corner in front left|L' U' L F' U' F
+AF2L 7|Corner in back left|L U L' U2 L U' L' R U' R'
+AF2L 8|Corner in back left|L U2 L' F' U' F
+AF2L 9|Corner in back left|L U2 L' R U R'
+AF2L 10|Corner in back left|L U L' F' U F
+AF2L 11|Corner in back left|L U' L' R U2 R'
+AF2L 12|Corner in back left|L U' L' U2 F' U' F
+AF2L 13|Corner in back right|R' U2 R2 U' R'
+AF2L 14|Corner in back right|R' U2 R U' F' U' F
+AF2L 15|Corner in back right|R' U R U2 R U' R'
+AF2L 16|Corner in back right|R' U R2 U2 R' U F' U' F
+AF2L 17|Corner in back right|R' U R U R U R'
+AF2L 18|Corner in back right|R' U R F' U F
+AF2L 19|Edge in front left|F U2 F2 U2 F
+AF2L 20|Edge in front left|L' U2 L F U2 F2 U' F
+AF2L 21|Edge in front left|L' U L R U R'
+AF2L 22|Edge in front left|F U2 F' R U R'
+AF2L 23|Edge in front left|F U F2 U' F
+AF2L 24|Edge in front left|L' U' L U F' U' F
+AF2L 25|Edge in back left|L U2 L' F' U F
+AF2L 26|Edge in back left|R U2 R' U2 L U L' R U R'
+AF2L 27|Edge in back left|F' U F L U2 L' F' U F
+AF2L 28|Edge in back left|L U L' R U R'
+AF2L 29|Edge in back left|L U L' F' U2 F
+AF2L 30|Edge in back left|L U' L' R U' R'
+AF2L 31|Edge in back right|R U2 R2 U2 R F' U' F
+AF2L 32|Edge in back right|R' U R2 U' R'
+AF2L 33|Edge in back right|R' U R U2 F' U2 F
+AF2L 34|Edge in back right|R' U' R2 U R'
+AF2L 35|Edge in back right|R' U2 R F' U' F
+AF2L 36|Edge in back right|R U2 R2 U' R2 U R'
+AF2L 37|Both in front left|L' U L U' F U F' R U R'
+AF2L 38|Both in front left|L' U L U L' U' L F' U2 F
+AF2L 39|Both in front left|F U F' U2 F U2 F2 U' F
+AF2L 40|Both in front left|L' U2 L F' U F
+AF2L 41|Both in front left|L' U L U F' U' F R U R'
+AF2L 42|Both in front left|L' U L U2 F' U2 F U2 F' U2 F
+AF2L 43|Both in back left|L U L' R U2 R' U F' U' F
+AF2L 44|Both in back left|L U L' U2 R U' R'
+AF2L 45|Both in back left|L U' L' R U R' F' U' F
+AF2L 46|Both in back left|L U' L' U L U2 L' R U2 R'
+AF2L 47|Both in back left|L U' L' U L U L' F' U' F
+AF2L 48|Both in back left|L U' L' U' L U L' R U' R'
+AF2L 49|Both in back right|R' U R U' R' U2 R F' U F
+AF2L 50|Both in back right|R' U R U' F' U' F R U R'
+AF2L 51|Both in back right|R' U' R F' U2 F
+AF2L 52|Both in back right|R' U2 R U' R' U2 R2 U R'
+AF2L 53|Both in back right|R' U R U R' U' R U2 F' U2 F
+AF2L 54|Both in back right|R' U R U R' U R2 U R'

@@ -10,6 +10,8 @@ export type Settings = {
   hideTime: boolean;
   theme: ThemeName;
   cases: string[]; // chosen to practise
+  short: boolean; // only F2L algorithms of 8 moves or less
+  stuck: 'All cases' | 'Corner' | 'Edge' | 'Both'; // which advanced F2L cases
   rotation: 'Auto' | 'Portrait' | 'Landscape';
   background: BackgroundFile | null;
   dim: number; // how much the theme colour covers the background, 0 to 1
@@ -19,7 +21,7 @@ export type Settings = {
   fill: boolean; // fill the screen with colour while holding
 };
 export const DEFAULTS: Settings = {
-  inspection: false, hideTime: false, theme: 'Dark', cases: [], rotation: 'Auto', background: null, dim: 0.5, recent: false,
+  inspection: false, hideTime: false, theme: 'Dark', cases: [], short: false, stuck: 'All cases', rotation: 'Auto', background: null, dim: 0.5, recent: false,
   ink: 'Rainbow', cross: 'White', fill: true,
 };
 

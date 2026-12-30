@@ -1,4 +1,5 @@
-algs.txt is adapted from the default algorithms of cubedex (https://github.com/poliva/cubedex).
+The F2L, OLL and PLL lines of algs.txt are adapted from the default algorithms of cubedex (https://github.com/poliva/cubedex).
+The AF2L lines are made by make-advanced-f2l.ts.
 
 MIT License
 

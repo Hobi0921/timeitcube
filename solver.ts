@@ -64,7 +64,7 @@ export function solveCross(at: number[]): string {
 // Each corner with its edge: one sticker of both, and the ways to open that slot, turn the top and close it again.
 const TOP = [['U'], ['U2'], ["U'"]].map(sequence);
 const slotTurns = (...open: string[]) => open.flatMap((x) => ['U', 'U2', "U'"].map((u) => sequence([x, u, invert(x)])));
-const SLOTS = [
+export const SLOTS = [
   { corner: 29, edge: 23, turns: slotTurns('R', "F'") },
   { corner: 27, edge: 21, turns: slotTurns("L'", 'F') },
   { corner: 33, edge: 50, turns: slotTurns('L', "B'") },
@@ -73,7 +73,7 @@ const SLOTS = [
 type Slot = (typeof SLOTS)[number];
 
 /** The shortest way to put one pair in, using only turns of the top and slots that are still open. */
-function solvePair(at: number[], slot: Slot, open: Slot[]): string[] {
+export function solvePair(at: number[], slot: Slot, open: Slot[]): string[] {
   const turns = [...TOP, ...open.flatMap((o) => o.turns)];
   const start = at.indexOf(slot.corner) * 54 + at.indexOf(slot.edge);
   const home = slot.corner * 54 + slot.edge;
@@ -97,7 +97,8 @@ const PLL = lastLayer('PLL');
 
 const AUF = ['', 'U', 'U2', "U'"];
 const join = (...parts: string[]) => parts.filter(Boolean).join(' ');
-const count = (moves: string) => moves.split(' ').filter((m) => m && !/^[xyz]/.test(m)).length;
+/** Turning the whole cube is not a move, and U2 is one. */
+export const countMoves = (moves: string) => moves.split(' ').filter((m) => m && !/^[xyz]/.test(m)).length;
 
 /** The cube after a WCA scramble, held with the cross colour on the bottom. */
 export function holdCube(scramble: string, cross: Cross): number[] {
@@ -113,7 +114,7 @@ export function solveCfop(scramble: string, cross: Cross): Step[] {
   const done = new Set<string>(CROSS.map((s) => String(STICKERS[s].p)));
   /** `turns`: the same moves as plain turns of the six faces. */
   const add = (name: string, moves: string, turns = moves, of?: Case, look = at) => {
-    if (moves) steps.push({ name, moves, count: count(moves), at: look, keep: look.map((s) => STICKERS[s].p.filter((x) => x).length === 1 || done.has(String(STICKERS[s].p))), ...(of && { case: of }) });
+    if (moves) steps.push({ name, moves, count: countMoves(moves), at: look, keep: look.map((s) => STICKERS[s].p.filter((x) => x).length === 1 || done.has(String(STICKERS[s].p))), ...(of && { case: of }) });
     at = moveStickers(turns, at);
   };
   add('Cross', solveCross(at));

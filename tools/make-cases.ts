@@ -6,6 +6,8 @@ import { applyScramble } from '../core.ts';
 import { faceTurns, invert } from './face-turns.ts';
 
 const PER_CASE = 10;
+// Turns that open the slot an advanced F2L case is named after.
+const OPENS: Record<string, string> = { 'front left': "L'", 'back left': 'L', 'back right': "R'" };
 const AUF = ['', 'U', 'U2', "U'"];
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 const join = (...parts: string[]) => parts.filter(Boolean).join(' ');
@@ -30,7 +32,10 @@ const rows = cases.map((c) => {
     // Shuffle what this case leaves unsolved, then set the case up.
     const pll = join(pick(AUF), pick(plls));
     const before = c.name.startsWith('PLL') ? pick(AUF) : c.name.startsWith('OLL') ? pll : join(pll, pick(AUF), pick(olls), pick(AUF));
-    const moves = join(before, c.setup, pick(AUF));
+    // That slot is not solved yet in a real solve, so mix it with the top.
+    const open = c.name.startsWith('AF2L') ? OPENS[c.group.split(' in ')[1]] : '';
+    const mixed = open && [1, 2, 3].map(() => join(open, pick(AUF), invert(open), pick(AUF))).join(' ');
+    const moves = join(before, mixed, c.setup, pick(AUF));
     // A solver finds other moves to the same position, so the scramble does not give the algorithm away.
     const cube = new Cube().move(moves);
     const scramble = invert(cube.solve().trim());

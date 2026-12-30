@@ -82,10 +82,10 @@ export function parseBackup(text: string): Solve[] {
   return data.solves.map(({ id, ms, penalty, scramble, date, case: c }: Solve) => ({ id, ms, penalty, scramble, date, ...(c && { case: c }) }));
 }
 
-type V = [number, number, number];
+export type V = [number, number, number];
 export type Face = 'U' | 'R' | 'F' | 'D' | 'L' | 'B';
 // Each face: outward normal, then the directions of "right" and "down" when looking at it.
-const FACES: Record<Face, [V, V, V]> = {
+export const FACES: Record<Face, [V, V, V]> = {
   U: [[0, 1, 0], [1, 0, 0], [0, 0, 1]],
   R: [[1, 0, 0], [0, 0, -1], [0, -1, 0]],
   F: [[0, 0, 1], [1, 0, 0], [0, -1, 0]],
@@ -93,15 +93,13 @@ const FACES: Record<Face, [V, V, V]> = {
   L: [[-1, 0, 0], [0, 0, 1], [0, -1, 0]],
   B: [[0, 0, -1], [-1, 0, 0], [0, -1, 0]],
 };
-const dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-/** Quarter turn of v, clockwise as seen from outside along axis n. */
-const turn = (n: V, v: V): V => {
-  const d = dot(n, v);
-  return [
-    n[0] * d - (n[1] * v[2] - n[2] * v[1]),
-    n[1] * d - (n[2] * v[0] - n[0] * v[2]),
-    n[2] * d - (n[0] * v[1] - n[1] * v[0]),
-  ];
+export const dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** Turns v clockwise as seen from outside along axis n: a quarter, or any angle from its cosine and sine. */
+export const turn = (n: V, v: V, cos = 0, sin = 1): V => {
+  const d = dot(n, v) * (1 - cos);
+  const side = cross(n, v);
+  return v.map((x, k) => n[k] * d + x * cos - side[k] * sin) as V;
 };
 export const STICKERS = (Object.keys(FACES) as Face[]).flatMap((face) => {
   const [n, r, d] = FACES[face];
@@ -139,9 +137,12 @@ export function moveStickers(moves: string, start = SOLVED): number[] {
 /** Colours of the 54 stickers after a scramble. */
 export const applyScramble = (scramble: string): Face[] => moveStickers(scramble).map((i) => STICKERS[i].face);
 
-/** Which stickers belong to last-layer pieces: the ones that also have a U colour. */
-export function lastLayer(stickers: Face[]): boolean[] {
-  const at = STICKERS.map((s) => s.p.join());
-  const top = new Set(at.filter((_, i) => stickers[i] === 'U' && i !== 4));
-  return at.map((p) => top.has(p));
+/** Which places show a sticker that does not matter in a practice case: the last layer in F2L, and slots that are still open. */
+export function greyed(name: string, at: number[]): boolean[] {
+  const inPlace = (x: number, z: number) => STICKERS.every(({ p }, i) => p[0] !== x || p[2] !== z || p[1] === 1 || at[i] === i);
+  return at.map((k) => {
+    const { face, p: [x, y, z] } = STICKERS[k];
+    if (y === 1 && (x || z)) return name.startsWith('OLL') ? face !== 'U' : name.includes('F2L');
+    return !!x && !!z && !(x === 1 && z === 1) && !inPlace(x, z);
+  });
 }

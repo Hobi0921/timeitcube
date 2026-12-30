@@ -1,9 +1,10 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Svg, { Path, Polygon, Rect } from 'react-native-svg';
+import Svg, { Path, Rect } from 'react-native-svg';
 import type { Case } from './cases';
+import { drawCube, playStates } from './cube3d';
 import { HOLDS, type Cross, type Step } from './solver';
-import { applyScramble, lastLayer, STICKERS, type Face } from './core';
+import { applyScramble, greyed, moveStickers, STICKERS, type Face } from './core';
 
 export const THEMES = {
   Dark: { light: false, bg: '#0f1115', card: '#1a1e26', line: '#2b313d', text: '#f1f5f9', dim: '#9aa5b5', accent: '#4ade80', red: '#f87171', amber: '#fbbf24' },
@@ -70,43 +71,58 @@ function Net({ colours, size, label }: { colours: string[]; size: number; label:
   );
 }
 
-const GREY = '#7d8694';
 // Seen from above: sticker index, then column and row in a 5 by 5 grid whose outer ring is the sides.
 const TOP: [number, number, number][] = [
   ...Array.from({ length: 9 }, (_, i): [number, number, number] => [i, (i % 3) + 1, Math.floor(i / 3) + 1]),
   ...[0, 1, 2].flatMap((i): [number, number, number][] => [[18 + i, i + 1, 4], [9 + i, 4, 3 - i], [45 + i, 3 - i, 0], [36 + i, 0, i + 1]]),
 ];
 
-/** The case as it looks when you start its algorithm. F2L shows the top, front and right; the others are seen from above. */
+const GREY = '#7d8694';
+/** The colour of each sticker in a practice case, by the place it is at. */
+export const caseColours = (name: string, at: number[]) => {
+  const grey = greyed(name, at);
+  return at.map((k, i) => (grey[i] ? GREY : YELLOW_TOP[STICKERS[k].face]));
+};
+
+/** Where a cube is looked at from: above, with the front and right sides equally visible. */
+export const VIEW = { yaw: 0.72, pitch: 0.5 };
+const SOLVED_CUBE = playStates(STICKERS.map((_, i) => i), [])[0]; // sticker i is at place i, so colours can be given by place
+export function Cube({ paths, size }: { paths: [string, string][]; size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="-2.95 -2.95 5.9 5.9" pointerEvents="none">
+      {paths.map(([colour, d], i) => <Path key={i} d={d} fill={colour} />)}
+    </Svg>
+  );
+}
+
+/** The case as it looks when you start its algorithm. F2L is a cube in 3D, and the others are seen from above. */
 export function CasePicture({ of, size, step, cross }: { of: Case; size: number; step?: Step; cross?: Cross }) {
-  const stickers = step ? step.at.map((i) => STICKERS[i].face) : applyScramble(of.setup);
-  const colour = (s: Face) => (cross ? WHITE_TOP[HOLDS[cross].faces['URFDLB'.indexOf(s)] as Face] : YELLOW_TOP[s]);
-  const f2l = of.name.startsWith('F2L');
-  const grey = f2l ? lastLayer(stickers) : stickers.map((s) => of.name.startsWith('OLL') && s !== 'U');
-  const fill = (i: number) => (grey[i] ? GREY : colour(stickers[i]));
+  const C = useTheme();
+  const at = step?.at ?? moveStickers(of.setup);
+  const colours = caseColours(of.name, at);
+  const f2l = of.name.includes('F2L');
+  const fill = (i: number) => (cross && colours[i] !== GREY ? WHITE_TOP[HOLDS[cross].faces[Math.floor(at[i] / 9)] as Face] : colours[i]);
+  if (f2l) return (
+    <View accessible accessibilityRole="image" accessibilityLabel={`Picture of ${of.name}`} style={{ alignItems: 'center' }}>
+      <Cube paths={drawCube(SOLVED_CUBE, colours, undefined, 0, VIEW.yaw, VIEW.pitch)} size={size} />
+      {of.group.endsWith('back left') && ( // that slot is hidden from the front
+        <>
+          <Cube paths={drawCube(SOLVED_CUBE, colours, undefined, 0, VIEW.yaw + Math.PI, VIEW.pitch)} size={size * 0.75} />
+          <Text style={{ color: C.dim, fontSize: 11 }}>from behind</Text>
+        </>
+      )}
+    </View>
+  );
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={`Picture of ${of.name}`}>
-      {f2l ? (
-        <Svg width={size} height={size} viewBox="-2.7 -3.1 5.4 6.2">
-          {STICKERS.map(({ face, p, n, r, d }, i) => {
-            if (!'UFR'.includes(face)) return null;
-            const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => {
-              const [x, y, z] = p.map((v, k) => v + n[k] / 2 + (a * r[k] + b * d[k]) * 0.46);
-              return `${(x - z) * 0.866},${(x + z) / 2 - y}`;
-            });
-            return <Polygon key={i} points={corners.join(' ')} fill={fill(i)} stroke="#0006" strokeWidth={0.04} />;
-          })}
-        </Svg>
-      ) : (
-        <Svg width={size} height={size} viewBox="0.45 0.45 4.1 4.1">
-          {TOP.map(([i, x, y]) => {
-            // the sides are thin strips
-            const thin = (v: number) => (v === 0 ? [0.55, 0.35] : v === 4 ? [4.1, 0.35] : [v + 0.04, 0.92]);
-            const [[left, w], [top, h]] = [thin(x), thin(y)];
-            return <Rect key={i} x={left} y={top} width={w} height={h} rx={0.1} fill={fill(i)} stroke="#0006" strokeWidth={0.04} />;
-          })}
-        </Svg>
-      )}
+      <Svg width={size} height={size} viewBox="0.45 0.45 4.1 4.1">
+        {TOP.map(([i, x, y]) => {
+          // the sides are thin strips
+          const thin = (v: number) => (v === 0 ? [0.55, 0.35] : v === 4 ? [4.1, 0.35] : [v + 0.04, 0.92]);
+          const [[left, w], [top, h]] = [thin(x), thin(y)];
+          return <Rect key={i} x={left} y={top} width={w} height={h} rx={0.1} fill={fill(i)} stroke="#0006" strokeWidth={0.04} />;
+        })}
+      </Svg>
     </View>
   );
 }
@@ -136,6 +152,9 @@ const ICONS = {
   up: 'M6 15l6-6 6 6',
   left: 'M15 6l-6 6 6 6',
   right: 'M9 6l6 6-6 6',
+  play: 'M7 5l12 7-12 7z',
+  pause: 'M8 5v14M16 5v14',
+  close: 'M6 6l12 12M18 6L6 18',
 };
 export function Icon({ name, size = 24, color }: { name: keyof typeof ICONS; size?: number; color?: string }) {
   const C = useTheme();

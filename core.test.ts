@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  applyScramble, best, currentAverage, formatMs, formatSolve, inspectionPenalty, mean, moveStickers, parseBackup, parseTime,
+  applyScramble, best, currentAverage, formatMs, formatSolve, greyed, inspectionPenalty, mean, moveStickers, parseBackup, parseTime,
   rollingAverages, type Solve,
 } from './core.ts';
 import { CASES } from './cases.ts';
+import { drawCube, parseTurn, playStates } from './cube3d.ts';
 import { SCRAMBLES } from './scrambles.ts';
-import { HOLDS, holdCube, solveCfop, solveCross, type Cross } from './solver.ts';
+import { countMoves, HOLDS, holdCube, solveCfop, solveCross, type Cross } from './solver.ts';
 import { faceTurns } from './tools/face-turns.ts';
 
 const solve = (ms: number, penalty: Solve['penalty'] = ''): Solve => ({ id: 'a', ms, penalty, scramble: 'R', date: 1 });
@@ -65,9 +66,10 @@ test('cube', () => {
 test('practice cases', () => {
   const solved = applyScramble('');
   const U_LAYER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 18, 19, 20, 36, 37, 38, 45, 46, 47];
-  const CORNERS = [[8, 9, 20], [6, 18, 38], [0, 36, 47], [2, 45, 11], [29, 26, 15]]; // the last one is the front right slot
-  const EDGES = [[7, 19], [3, 37], [1, 46], [5, 10], [23, 12]];
+  const CORNERS = [[8, 9, 20], [6, 18, 38], [0, 36, 47], [2, 45, 11], [29, 26, 15], [27, 44, 24], [33, 42, 53], [35, 17, 51]]; // the four on top, then front right, front left, back left, back right
+  const EDGES = [[7, 19], [3, 37], [1, 46], [5, 10], [23, 12], [21, 41], [50, 39], [48, 14]];
   const SLOT = [...CORNERS[4], ...EDGES[4]];
+  const HOLDERS = ['front left', 'back left', 'back right'].map((name, i) => ({ name, stickers: [...CORNERS[5 + i], ...EDGES[5 + i]] }));
   const AUF = ['', 'U', 'U2', "U'"];
   const find = (s: string[], places: number[][], colours: string) => {
     const at = places.findIndex((p) => p.map((i) => s[i]).sort().join('') === colours);
@@ -75,6 +77,7 @@ test('practice cases', () => {
   };
   const sets = {
     F2L: { count: 41, free: [...U_LAYER, ...SLOT], look: (s: string[]) => find(s, CORNERS, 'DFR') + find(s, EDGES, 'FR') },
+    AF2L: { count: 54, free: [...U_LAYER, ...SLOT], look: (s: string[]) => find(s, CORNERS, 'DFR') + find(s, EDGES, 'FR') },
     OLL: { count: 57, free: U_LAYER, look: (s: string[]) => U_LAYER.map((i) => Number(s[i] === 'U')).join('') },
     PLL: { count: 21, free: U_LAYER.slice(9), look: (s: string[]) => U_LAYER.map((i) => s[i]).join('') },
   };
@@ -87,14 +90,41 @@ test('practice cases', () => {
     assert.equal(new Set(cases.map((c) => key(c.setup))).size, count, `${set} cases are all different`);
     assert.ok(cases.every((c) => key(c.setup) !== key('')), `${set} cases are not already solved`);
     for (const c of cases) {
+      const open = set === 'AF2L' ? HOLDERS.find((h) => c.group.endsWith(h.name))!.stickers : [];
       assert.deepEqual(applyScramble(`${c.setup} ${faceTurns(c.alg)}`), solved, c.name);
       for (const s of [c.setup, ...c.scrambles]) {
-        assert.ok(applyScramble(s).every((x, i) => free.includes(i) || x === solved[i]), `${c.name} leaves the rest solved`);
+        assert.ok(applyScramble(s).every((x, i) => free.includes(i) || open.includes(i) || x === solved[i]), `${c.name} leaves the rest solved`);
         assert.equal(key(s), key(c.setup), `${c.name}: ${s}`);
       }
       assert.ok(new Set(c.scrambles).size > 1, c.name);
     }
   }
+});
+
+test('demonstrations end with a solved cube', () => {
+  for (const c of CASES) {
+    const at = moveStickers(c.setup);
+    const states = playStates(at, c.alg.split(' ').map(parseTurn));
+    const sides = new Map<string, Set<number>>();
+    for (const { id, n } of states[states.length - 1]) {
+      const side = n.map((x) => x + 0).join();
+      sides.set(side, (sides.get(side) ?? new Set()).add(Math.floor(id / 9)));
+    }
+    assert.ok(sides.size === 6 && [...sides.values()].every((s) => s.size === 1), c.name);
+    // the pieces to solve are in colour, and in F2L nothing else on top is
+    const grey = greyed(c.name, at);
+    if (c.name.includes('F2L')) assert.equal(grey.filter((g, i) => !g && at[i] < 9).length, 1, c.name);
+    for (const s of [29, 26, 15, 23, 12]) assert.ok(!grey[at.indexOf(s)], c.name);
+  }
+  // From the front, only the nine front stickers are seen.
+  const colours = Array.from({ length: 54 }, (_, i) => String(Math.floor(i / 9)));
+  const [cube] = playStates(moveStickers(''), []);
+  const seen = drawCube(cube, colours, undefined, 0, 0, 0).filter(([c]) => !c.startsWith('#'));
+  assert.deepEqual([seen.every(([c]) => c === '2'), seen.map(([, d]) => d).join('').split('M').length - 1], [true, 9]);
+});
+
+test('move counts leave out turns of the whole cube', () => {
+  assert.deepEqual(["R U2 R'", "y' U R' U' R y", "x' M2 z2 r"].map(countMoves), [3, 4, 2]);
 });
 
 test('WCA scrambles', () => {
@@ -108,7 +138,7 @@ test('WCA scrambles', () => {
 test('CFOP steps solve the scrambled cube', () => {
   const solved = applyScramble('').join('');
   // The turn after an algorithm must still turn the top, even if the algorithm turns the whole cube.
-  for (const c of CASES) if (!c.name.startsWith('F2L')) assert.ok(faceTurns(`${c.alg} U`).endsWith(' U'), c.name);
+  for (const c of CASES) if (!c.name.includes('F2L')) assert.ok(faceTurns(`${c.alg} U`).endsWith(' U'), c.name);
   SCRAMBLES.slice(0, 50).forEach((scramble) => {
     for (const [cross, { faces }] of Object.entries(HOLDS)) {
       // back to white on top and green in front, where the scramble was made

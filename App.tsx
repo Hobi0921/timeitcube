@@ -26,6 +26,7 @@ const MODES = [
   { value: '3x3', title: '3x3', sub: 'WCA scrambles' },
   { value: 'CFOP', title: 'CFOP practice', sub: 'Cross, pairs and last layer on WCA scrambles' },
   { value: 'F2L', title: 'F2L practice', sub: '41 first two layers cases' },
+  { value: 'AF2L', title: 'Advanced F2L', sub: '54 cases with a corner or edge stuck in another slot' },
   { value: 'OLL', title: 'OLL practice', sub: '57 last layer orientation cases' },
   { value: 'PLL', title: 'PLL practice', sub: '21 last layer permutation cases' },
 ] as const;

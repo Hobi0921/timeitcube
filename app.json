@@ -2,7 +2,7 @@
   "expo": {
     "name": "Cube Timer",
     "slug": "cube-timer",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -17,7 +17,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.cubetimer.app",
-      "versionCode": 6,
+      "versionCode": 7,
       "permissions": [],
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
